@@ -498,6 +498,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      heartbeat_has_shared_exercise: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       provision_demo_data: {
         Args: Record<PropertyKey, never>
         Returns: undefined
