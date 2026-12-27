@@ -1,8 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
-import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 
-import type { Database } from "@/lib/supabase/database.types";
 import { getSupabaseConfig } from "@/lib/supabase/env";
 
 function _isAuthorized(request: Request): boolean {
@@ -32,16 +30,16 @@ export async function handleHeartbeat(request: Request): Promise<NextResponse> {
   let ok = false;
   try {
     const { url, publishableKey } = getSupabaseConfig();
-    const supabase = createClient<Database>(url, publishableKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-      db: { retry: false },
-    });
-    const { data, error } = await supabase.rpc(
-      "heartbeat_has_shared_exercise",
-      undefined,
-      { get: true },
+    const response = await fetch(
+      new URL("/rest/v1/rpc/heartbeat_has_shared_exercise", url),
+      {
+        method: "GET",
+        headers: { apikey: publishableKey },
+        cache: "no-store",
+        redirect: "error",
+      },
     );
-    ok = !error && data === true;
+    ok = response.ok && (await response.json()) === true;
   } catch {
     // Keep configuration and connection errors out of the response.
   }

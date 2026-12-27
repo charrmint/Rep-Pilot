@@ -57,7 +57,8 @@ it("makes one read-only RPC request per authorized heartbeat", async () => {
     expect(String(url)).toBe("https://example.supabase.co/rest/v1/rpc/heartbeat_has_shared_exercise");
     expect(options?.method).toBe("GET");
     expect(new Headers(options?.headers).get("apikey")).toBe("test-publishable-key");
-    expect(new Headers(options?.headers).get("authorization")).toBe("Bearer test-publishable-key");
+    expect(options?.cache).toBe("no-store");
+    expect(new Headers(options?.headers).has("authorization")).toBe(false);
   }
 });
 
@@ -65,7 +66,7 @@ it.each([
   ["empty shared catalog", () => Response.json(false)],
   ["database error", () => Response.json({ message: "internal error" }, { status: 503 })],
   ["network error", () => { throw new Error("connection failed"); }],
-])("returns a generic 503 for a %s", async (_reason, respond) => {
+])("returns a generic 503 for %s", async (_reason, respond) => {
   fetchSupabase.mockImplementation(async () => respond());
 
   const response = await GET(_request("Bearer test-heartbeat-token"));
